@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Job } from '@prisma/client';
 import { JobTable } from '@/components/JobTable';
 import { JobForm } from '@/components/JobForm';
@@ -13,49 +13,93 @@ export default function Home() {
   const [showForm, setShowForm] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [error, setError] = useState<string | null>(null);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Debounce search input
+  useEffect(() => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+    };
+  }, [search]);
 
   const fetchJobs = useCallback(async () => {
-    const params = new URLSearchParams();
-    if (statusFilter !== 'all') params.set('status', statusFilter);
-    if (search) params.set('search', search);
+    try {
+      setError(null);
+      const params = new URLSearchParams();
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
 
-    const res = await fetch(`/api/jobs?${params}`);
-    const data: ApiResponse<Job[]> = await res.json();
-    if (data.success && data.data) {
-      setJobs(data.data);
+      const res = await fetch(`/api/jobs?${params}`);
+      if (!res.ok) {
+        throw new Error('Failed to fetch jobs');
+      }
+      const data: ApiResponse<Job[]> = await res.json();
+      if (data.success && data.data) {
+        setJobs(data.data);
+      } else {
+        throw new Error(data.error || 'Failed to fetch jobs');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch jobs');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  }, [statusFilter, search]);
+  }, [statusFilter, debouncedSearch]);
 
   useEffect(() => {
     fetchJobs();
   }, [fetchJobs]);
 
   const handleSave = async (formData: JobFormData) => {
-    if (editingJob) {
-      const res = await fetch(`/api/jobs/${editingJob.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      const data: ApiResponse<Job> = await res.json();
-      if (data.success) {
-        await fetchJobs();
-        setShowForm(false);
-        setEditingJob(null);
+    try {
+      setError(null);
+      if (editingJob) {
+        const res = await fetch(`/api/jobs/${editingJob.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+        if (!res.ok) {
+          throw new Error('Failed to update job');
+        }
+        const data: ApiResponse<Job> = await res.json();
+        if (data.success) {
+          await fetchJobs();
+          setShowForm(false);
+          setEditingJob(null);
+        } else {
+          throw new Error(data.error || 'Failed to update job');
+        }
+      } else {
+        const res = await fetch('/api/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+        if (!res.ok) {
+          throw new Error('Failed to create job');
+        }
+        const data: ApiResponse<Job> = await res.json();
+        if (data.success) {
+          await fetchJobs();
+          setShowForm(false);
+        } else {
+          throw new Error(data.error || 'Failed to create job');
+        }
       }
-    } else {
-      const res = await fetch('/api/jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      const data: ApiResponse<Job> = await res.json();
-      if (data.success) {
-        await fetchJobs();
-        setShowForm(false);
-      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save job');
     }
   };
 
@@ -65,22 +109,42 @@ export default function Home() {
   };
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
-    const data: ApiResponse<null> = await res.json();
-    if (data.success) {
-      await fetchJobs();
+    try {
+      setError(null);
+      const res = await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        throw new Error('Failed to delete job');
+      }
+      const data: ApiResponse<null> = await res.json();
+      if (data.success) {
+        await fetchJobs();
+      } else {
+        throw new Error(data.error || 'Failed to delete job');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete job');
     }
   };
 
   const handleStatusChange = async (id: string, status: StatusValue) => {
-    const res = await fetch(`/api/jobs/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    });
-    const data: ApiResponse<Job> = await res.json();
-    if (data.success) {
-      await fetchJobs();
+    try {
+      setError(null);
+      const res = await fetch(`/api/jobs/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) {
+        throw new Error('Failed to update status');
+      }
+      const data: ApiResponse<Job> = await res.json();
+      if (data.success) {
+        await fetchJobs();
+      } else {
+        throw new Error(data.error || 'Failed to update status');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update status');
     }
   };
 
@@ -119,6 +183,15 @@ export default function Home() {
           ))}
         </select>
       </div>
+
+      {error && (
+        <div className={styles.error}>
+          {error}
+          <button onClick={() => setError(null)} className={styles.errorDismiss}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className={styles.tableCard}>
         {loading ? (
