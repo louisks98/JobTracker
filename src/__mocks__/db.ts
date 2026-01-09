@@ -2,9 +2,7 @@ import { vi, beforeEach } from 'vitest'
 import { mockDeep, mockReset, DeepMockProxy } from 'vitest-mock-extended'
 import { PrismaClient } from '@prisma/client'
 
-const { prismaMock } = vi.hoisted(() => ({
-  prismaMock: mockDeep<PrismaClient>(),
-}))
+const prismaMock = mockDeep<PrismaClient>()
 
 vi.mock('@/lib/db', () => ({
   prisma: prismaMock,
