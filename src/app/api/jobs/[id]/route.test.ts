@@ -90,4 +90,24 @@ describe('PUT /api/jobs/[id]', () => {
     expect(data.details?.company).toBe('Required')
     expect(data.details?.dateApplied).toBe('Required')
   })
+
+  it('returns 500 when database error occurs', async () => {
+    prismaMock.job.update.mockRejectedValue(new Error('DB error'))
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PUT',
+      body: {
+        jobRole: 'Engineer',
+        company: 'Corp',
+        dateApplied: '2026-01-15',
+        status: 'applied',
+      },
+    })
+    const response = await PUT(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(500)
+    expect(data.success).toBe(false)
+    expect(data.error).toBe('Failed to update job')
+  })
 })
