@@ -176,3 +176,37 @@ describe('PATCH /api/jobs/[id]', () => {
     expect(data.error).toBe('Failed to update job')
   })
 })
+
+describe('DELETE /api/jobs/[id]', () => {
+  it('deletes job and returns success', async () => {
+    const mockJob = createMockJob({ id: 'test-id' })
+    prismaMock.job.delete.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'DELETE',
+    })
+    const response = await DELETE(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(data.data).toBeNull()
+    expect(prismaMock.job.delete).toHaveBeenCalledWith({
+      where: { id: 'test-id' },
+    })
+  })
+
+  it('returns 500 when database error occurs', async () => {
+    prismaMock.job.delete.mockRejectedValue(new Error('DB error'))
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'DELETE',
+    })
+    const response = await DELETE(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(500)
+    expect(data.success).toBe(false)
+    expect(data.error).toBe('Failed to delete job')
+  })
+})
