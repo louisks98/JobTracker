@@ -27,4 +27,21 @@ describe('GET /api/jobs', () => {
       orderBy: { dateApplied: 'desc' },
     })
   })
+
+  it('filters by status when provided', async () => {
+    const mockJobs = [createMockJob({ status: 'interview' })]
+    prismaMock.job.findMany.mockResolvedValue(mockJobs)
+
+    const request = createRequest('http://localhost/api/jobs?status=interview')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.data).toHaveLength(1)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ status: 'interview' }),
+      })
+    )
+  })
 })
