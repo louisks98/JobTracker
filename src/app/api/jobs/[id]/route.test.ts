@@ -44,3 +44,50 @@ describe('GET /api/jobs/[id]', () => {
     expect(data.error).toBe('Failed to fetch job')
   })
 })
+
+describe('PUT /api/jobs/[id]', () => {
+  it('updates job with valid data', async () => {
+    const mockJob = createMockJob({ id: 'test-id', company: 'Updated Corp' })
+    prismaMock.job.update.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PUT',
+      body: {
+        jobRole: 'Senior Engineer',
+        company: 'Updated Corp',
+        dateApplied: '2026-01-15',
+        status: 'interview',
+      },
+    })
+    const response = await PUT(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(data.data.company).toBe('Updated Corp')
+    expect(prismaMock.job.update).toHaveBeenCalledWith({
+      where: { id: 'test-id' },
+      data: expect.objectContaining({
+        jobRole: 'Senior Engineer',
+        company: 'Updated Corp',
+        status: 'interview',
+      }),
+    })
+  })
+
+  it('rejects missing required fields', async () => {
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PUT',
+      body: {
+        jobRole: 'Engineer',
+      },
+    })
+    const response = await PUT(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(400)
+    expect(data.success).toBe(false)
+    expect(data.details?.company).toBe('Required')
+    expect(data.details?.dateApplied).toBe('Required')
+  })
+})
