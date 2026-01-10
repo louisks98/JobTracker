@@ -139,6 +139,7 @@ describe('POST /api/jobs', () => {
     const data = await response.json()
 
     expect(response.status).toBe(400)
+    expect(data.success).toBe(false)
     expect(data.details?.company).toBe('Required')
   })
 
@@ -154,6 +155,22 @@ describe('POST /api/jobs', () => {
     const data = await response.json()
 
     expect(response.status).toBe(400)
+    expect(data.success).toBe(false)
+    expect(data.details?.dateApplied).toBe('Required')
+  })
+
+  it('rejects empty body with all required field errors', async () => {
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {},
+    })
+    const response = await POST(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(400)
+    expect(data.success).toBe(false)
+    expect(data.details?.jobRole).toBe('Required')
+    expect(data.details?.company).toBe('Required')
     expect(data.details?.dateApplied).toBe('Required')
   })
 })
