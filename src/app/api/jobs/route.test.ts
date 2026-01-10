@@ -97,6 +97,15 @@ describe('POST /api/jobs', () => {
     const response = await POST(request)
     const data = await response.json()
 
+    expect(prismaMock.job.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        jobRole: 'Software Engineer',
+        company: 'Acme Corp',
+        dateApplied: expect.any(Date),
+        status: 'applied',
+      }),
+    })
+
     expect(response.status).toBe(201)
     expect(data.success).toBe(true)
     expect(data.data).toEqual(JSON.parse(JSON.stringify(mockJob)))
