@@ -110,4 +110,50 @@ describe('POST /api/jobs', () => {
     expect(data.success).toBe(true)
     expect(data.data).toEqual(JSON.parse(JSON.stringify(mockJob)))
   })
+
+  it('rejects missing jobRole', async () => {
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        company: 'Acme Corp',
+        dateApplied: '2026-01-01',
+      },
+    })
+    const response = await POST(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(400)
+    expect(data.success).toBe(false)
+    expect(data.details?.jobRole).toBe('Required')
+  })
+
+  it('rejects missing company', async () => {
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        jobRole: 'Engineer',
+        dateApplied: '2026-01-01',
+      },
+    })
+    const response = await POST(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(400)
+    expect(data.details?.company).toBe('Required')
+  })
+
+  it('rejects missing dateApplied', async () => {
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        jobRole: 'Engineer',
+        company: 'Acme',
+      },
+    })
+    const response = await POST(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(400)
+    expect(data.details?.dateApplied).toBe('Required')
+  })
 })
