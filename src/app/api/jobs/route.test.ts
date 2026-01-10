@@ -44,4 +44,38 @@ describe('GET /api/jobs', () => {
       })
     )
   })
+
+  it('filters by search term', async () => {
+    const mockJobs = [createMockJob({ company: 'Google' })]
+    prismaMock.job.findMany.mockResolvedValue(mockJobs)
+
+    const request = createRequest('http://localhost/api/jobs?search=google')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          OR: expect.arrayContaining([
+            expect.objectContaining({ company: expect.any(Object) }),
+            expect.objectContaining({ jobRole: expect.any(Object) }),
+          ]),
+        }),
+      })
+    )
+  })
+
+  it('returns empty array when no matches', async () => {
+    prismaMock.job.findMany.mockResolvedValue([])
+
+    const request = createRequest('http://localhost/api/jobs?search=nonexistent')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(data.data).toHaveLength(0)
+  })
 })
