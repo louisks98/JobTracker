@@ -111,3 +111,68 @@ describe('PUT /api/jobs/[id]', () => {
     expect(data.error).toBe('Failed to update job')
   })
 })
+
+describe('PATCH /api/jobs/[id]', () => {
+  it('updates only provided fields', async () => {
+    const mockJob = createMockJob({ id: 'test-id', status: 'interview' })
+    prismaMock.job.update.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PATCH',
+      body: { status: 'interview' },
+    })
+    const response = await PATCH(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.update).toHaveBeenCalledWith({
+      where: { id: 'test-id' },
+      data: { status: 'interview' },
+    })
+  })
+
+  it('can update multiple fields', async () => {
+    const mockJob = createMockJob({
+      id: 'test-id',
+      status: 'offer',
+      notes: 'Great opportunity'
+    })
+    prismaMock.job.update.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PATCH',
+      body: {
+        status: 'offer',
+        notes: 'Great opportunity',
+      },
+    })
+    const response = await PATCH(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.update).toHaveBeenCalledWith({
+      where: { id: 'test-id' },
+      data: {
+        status: 'offer',
+        notes: 'Great opportunity',
+      },
+    })
+  })
+
+  it('returns 500 when database error occurs', async () => {
+    prismaMock.job.update.mockRejectedValue(new Error('DB error'))
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PATCH',
+      body: { status: 'interview' },
+    })
+    const response = await PATCH(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(500)
+    expect(data.success).toBe(false)
+    expect(data.error).toBe('Failed to update job')
+  })
+})
