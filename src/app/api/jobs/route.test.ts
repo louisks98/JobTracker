@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { GET } from './route'
+import { GET, POST } from './route'
 import { prismaMock } from '@/__mocks__/db'
 import { createRequest, createMockJob } from '@/__mocks__/helpers'
 
@@ -77,5 +77,28 @@ describe('GET /api/jobs', () => {
     expect(response.status).toBe(200)
     expect(data.success).toBe(true)
     expect(data.data).toHaveLength(0)
+  })
+})
+
+describe('POST /api/jobs', () => {
+  it('creates job with valid data', async () => {
+    const mockJob = createMockJob()
+    prismaMock.job.create.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        jobRole: 'Software Engineer',
+        company: 'Acme Corp',
+        dateApplied: '2026-01-01',
+        status: 'applied',
+      },
+    })
+    const response = await POST(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(201)
+    expect(data.success).toBe(true)
+    expect(data.data).toEqual(JSON.parse(JSON.stringify(mockJob)))
   })
 })
