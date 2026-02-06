@@ -1,4 +1,5 @@
 export const STATUS_OPTIONS = [
+  { value: 'contacted', label: 'Contacted', color: '#06b6d4' },
   { value: 'applied', label: 'Applied', color: '#3b82f6' },
   { value: 'first_contact', label: 'First Contact', color: '#8b5cf6' },
   { value: 'interview', label: 'Interview', color: '#eab308' },
@@ -9,11 +10,22 @@ export const STATUS_OPTIONS = [
 
 export type StatusValue = typeof STATUS_OPTIONS[number]['value'];
 
+export const SOURCE_OPTIONS = [
+  { value: 'self_applied', label: 'Self Applied' },
+  { value: 'recruiter', label: 'Recruiter' },
+  { value: 'cold_outreach', label: 'Cold Outreach' },
+] as const;
+
+export type SourceValue = typeof SOURCE_OPTIONS[number]['value'];
+
 export interface JobFormData {
   jobRole: string;
   company: string;
   dateApplied: string;
   status: StatusValue;
+  source?: SourceValue;
+  agency?: string;
+  jobDescription?: string;
   jobLink?: string;
   contactName?: string;
   contactEmail?: string;
