@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Job } from '@prisma/client';
 import { JobTable } from '@/components/JobTable';
 import { JobForm } from '@/components/JobForm';
-import { STATUS_OPTIONS, StatusValue, JobFormData, ApiResponse } from '@/lib/types';
+import { STATUS_OPTIONS, SOURCE_OPTIONS, StatusValue, JobFormData, ApiResponse } from '@/lib/types';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -15,6 +15,7 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
   const [error, setError] = useState<string | null>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -38,6 +39,7 @@ export default function Home() {
       setError(null);
       const params = new URLSearchParams();
       if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (sourceFilter !== 'all') params.set('source', sourceFilter);
       if (debouncedSearch) params.set('search', debouncedSearch);
 
       const res = await fetch(`/api/jobs?${params}`);
@@ -55,7 +57,7 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, debouncedSearch]);
+  }, [statusFilter, sourceFilter, debouncedSearch]);
 
   useEffect(() => {
     fetchJobs();
@@ -177,6 +179,18 @@ export default function Home() {
         >
           <option value="all">All Statuses</option>
           {STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={sourceFilter}
+          onChange={(e) => setSourceFilter(e.target.value)}
+          className={styles.sourceFilter}
+        >
+          <option value="all">All Sources</option>
+          {SOURCE_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

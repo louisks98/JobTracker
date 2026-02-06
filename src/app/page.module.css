@@ -66,6 +66,19 @@
   border-color: #3b82f6;
 }
 
+.sourceFilter {
+  padding: 10px 14px;
+  font-size: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+}
+
+.sourceFilter:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
 .tableCard {
   background: white;
   border-radius: 8px;
