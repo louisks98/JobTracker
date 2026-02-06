@@ -78,6 +78,44 @@ describe('GET /api/jobs', () => {
     expect(data.success).toBe(true)
     expect(data.data).toHaveLength(0)
   })
+
+  it('filters by source when provided', async () => {
+    const mockJobs = [createMockJob({ source: 'recruiter' as any })]
+    prismaMock.job.findMany.mockResolvedValue(mockJobs)
+
+    const request = createRequest('http://localhost/api/jobs?source=recruiter')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.data).toHaveLength(1)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ source: 'recruiter' }),
+      })
+    )
+  })
+
+  it('search matches jobDescription and agency', async () => {
+    const mockJobs = [createMockJob({ agency: 'TechStaff' })]
+    prismaMock.job.findMany.mockResolvedValue(mockJobs)
+
+    const request = createRequest('http://localhost/api/jobs?search=techstaff')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          OR: expect.arrayContaining([
+            expect.objectContaining({ agency: expect.any(Object) }),
+            expect.objectContaining({ jobDescription: expect.any(Object) }),
+          ]),
+        }),
+      })
+    )
+  })
 })
 
 describe('POST /api/jobs', () => {
