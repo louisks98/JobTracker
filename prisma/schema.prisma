@@ -7,6 +7,7 @@ datasource db {
 }
 
 enum Status {
+  contacted
   applied
   first_contact
   interview
@@ -15,17 +16,26 @@ enum Status {
   rejected
 }
 
+enum Source {
+  self_applied
+  recruiter
+  cold_outreach
+}
+
 model Job {
-  id           String   @id @default(uuid())
-  jobRole      String
-  company      String
-  dateApplied  DateTime
-  status       Status   @default(applied)
-  jobLink      String?
-  contactName  String?
-  contactEmail String?
-  contactPhone String?
-  notes        String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default(uuid())
+  jobRole        String
+  company        String
+  dateApplied    DateTime
+  status         Status   @default(applied)
+  source         Source   @default(self_applied)
+  agency         String?
+  jobDescription String?
+  jobLink        String?
+  contactName    String?
+  contactEmail   String?
+  contactPhone   String?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
