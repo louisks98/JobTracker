@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import type { RequestInit as NextRequestInit } from 'next/dist/server/web/spec-extension/request'
-import { Job, Status } from '@prisma/client'
+import { Job, Status, Source } from '@prisma/client'
 
 export function createMockJob(overrides: Partial<Job> = {}): Job {
   return {
@@ -9,6 +9,9 @@ export function createMockJob(overrides: Partial<Job> = {}): Job {
     company: 'Acme Corp',
     dateApplied: new Date('2026-01-01'),
     status: 'applied' as Status,
+    source: 'self_applied' as Source,
+    agency: null,
+    jobDescription: null,
     jobLink: null,
     contactName: null,
     contactEmail: null,
