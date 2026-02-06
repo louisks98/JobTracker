@@ -173,4 +173,60 @@ describe('POST /api/jobs', () => {
     expect(data.details?.company).toBe('Required')
     expect(data.details?.dateApplied).toBe('Required')
   })
+
+  it('creates job with recruiter source, agency, and jobDescription', async () => {
+    const mockJob = createMockJob({
+      source: 'recruiter' as any,
+      agency: 'TechStaff Inc',
+      jobDescription: 'Senior React developer needed',
+    })
+    prismaMock.job.create.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        jobRole: 'Software Engineer',
+        company: 'Acme Corp',
+        dateApplied: '2026-01-01',
+        status: 'contacted',
+        source: 'recruiter',
+        agency: 'TechStaff Inc',
+        jobDescription: 'Senior React developer needed',
+      },
+    })
+    const response = await POST(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(201)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        source: 'recruiter',
+        agency: 'TechStaff Inc',
+        jobDescription: 'Senior React developer needed',
+      }),
+    })
+  })
+
+  it('defaults source to self_applied when omitted', async () => {
+    const mockJob = createMockJob()
+    prismaMock.job.create.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        jobRole: 'Software Engineer',
+        company: 'Acme Corp',
+        dateApplied: '2026-01-01',
+      },
+    })
+    const response = await POST(request)
+
+    expect(response.status).toBe(201)
+    expect(prismaMock.job.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        source: 'self_applied',
+      }),
+    })
+  })
 })
