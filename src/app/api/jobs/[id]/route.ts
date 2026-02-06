@@ -90,6 +90,9 @@ export async function PATCH(
     if (body.contactEmail !== undefined) data.contactEmail = body.contactEmail || null;
     if (body.contactPhone !== undefined) data.contactPhone = body.contactPhone || null;
     if (body.notes !== undefined) data.notes = body.notes || null;
+    if (body.source) data.source = body.source;
+    if (body.agency !== undefined) data.agency = body.agency || null;
+    if (body.jobDescription !== undefined) data.jobDescription = body.jobDescription || null;
 
     const job = await prisma.job.update({
       where: { id },
