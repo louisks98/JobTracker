@@ -109,6 +109,65 @@
   margin: 0;
 }
 
+.agency {
+  color: #6b7280;
+}
+
+.expandBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 6px 0 0;
+  font-size: 10px;
+  color: #9ca3af;
+  transition: transform 0.15s;
+  display: inline-block;
+}
+
+.expandBtn:hover {
+  color: #374151;
+}
+
+.expandBtn.expanded {
+  transform: rotate(90deg);
+}
+
+.expandedRow {
+  cursor: default;
+}
+
+.expandedRow:hover {
+  background: transparent !important;
+}
+
+.expandedContent {
+  padding: 0 16px 16px 16px !important;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.jobDescription {
+  background: #f9fafb;
+  border-radius: 6px;
+  padding: 16px;
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.jobDescription strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #6b7280;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.jobDescription p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
 @media (max-width: 768px) {
   .table th,
   .table td {
