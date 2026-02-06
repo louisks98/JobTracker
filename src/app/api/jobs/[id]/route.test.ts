@@ -197,6 +197,38 @@ describe('PATCH /api/jobs/[id]', () => {
     })
   })
 
+  it('updates source, agency, and jobDescription', async () => {
+    const mockJob = createMockJob({
+      id: 'test-id',
+      source: 'recruiter' as any,
+      agency: 'TechStaff Inc',
+      jobDescription: 'Updated description',
+    })
+    prismaMock.job.update.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PATCH',
+      body: {
+        source: 'recruiter',
+        agency: 'TechStaff Inc',
+        jobDescription: 'Updated description',
+      },
+    })
+    const response = await PATCH(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.update).toHaveBeenCalledWith({
+      where: { id: 'test-id' },
+      data: {
+        source: 'recruiter',
+        agency: 'TechStaff Inc',
+        jobDescription: 'Updated description',
+      },
+    })
+  })
+
   it('returns 500 when database error occurs', async () => {
     prismaMock.job.update.mockRejectedValue(new Error('DB error'))
 
