@@ -167,7 +167,7 @@ export default function Home() {
       <div className={styles.filters}>
         <input
           type="text"
-          placeholder="Search company or role..."
+          placeholder="Search company, role, agency..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className={styles.searchInput}
