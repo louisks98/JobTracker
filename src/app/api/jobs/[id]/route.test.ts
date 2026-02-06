@@ -110,6 +110,42 @@ describe('PUT /api/jobs/[id]', () => {
     expect(data.success).toBe(false)
     expect(data.error).toBe('Failed to update job')
   })
+
+  it('updates job with source, agency, and jobDescription', async () => {
+    const mockJob = createMockJob({
+      id: 'test-id',
+      source: 'recruiter' as any,
+      agency: 'TechStaff Inc',
+      jobDescription: 'Full stack role',
+    })
+    prismaMock.job.update.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs/test-id', {
+      method: 'PUT',
+      body: {
+        jobRole: 'Senior Engineer',
+        company: 'Updated Corp',
+        dateApplied: '2026-01-15',
+        status: 'contacted',
+        source: 'recruiter',
+        agency: 'TechStaff Inc',
+        jobDescription: 'Full stack role',
+      },
+    })
+    const response = await PUT(request, createParams('test-id'))
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.update).toHaveBeenCalledWith({
+      where: { id: 'test-id' },
+      data: expect.objectContaining({
+        source: 'recruiter',
+        agency: 'TechStaff Inc',
+        jobDescription: 'Full stack role',
+      }),
+    })
+  })
 })
 
 describe('PATCH /api/jobs/[id]', () => {
