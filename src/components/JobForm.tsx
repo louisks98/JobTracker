@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Job } from '@prisma/client';
-import { STATUS_OPTIONS, JobFormData } from '@/lib/types';
+import { STATUS_OPTIONS, SOURCE_OPTIONS, JobFormData } from '@/lib/types';
 import styles from './JobForm.module.css';
 
 interface JobFormProps {
@@ -22,6 +22,9 @@ export function JobForm({ job, onSave, onClose }: JobFormProps) {
     contactEmail: '',
     contactPhone: '',
     notes: '',
+    source: 'self_applied',
+    agency: '',
+    jobDescription: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -38,6 +41,9 @@ export function JobForm({ job, onSave, onClose }: JobFormProps) {
         contactEmail: job.contactEmail || '',
         contactPhone: job.contactPhone || '',
         notes: job.notes || '',
+        source: job.source || 'self_applied',
+        agency: job.agency || '',
+        jobDescription: job.jobDescription || '',
       });
     }
   }, [job]);
@@ -142,6 +148,36 @@ export function JobForm({ job, onSave, onClose }: JobFormProps) {
             </div>
           </div>
 
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label htmlFor="source">Source</label>
+              <select
+                id="source"
+                name="source"
+                value={formData.source}
+                onChange={handleChange}
+              >
+                {SOURCE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {formData.source === 'recruiter' && (
+              <div className={styles.field}>
+                <label htmlFor="agency">Agency</label>
+                <input
+                  id="agency"
+                  name="agency"
+                  value={formData.agency}
+                  onChange={handleChange}
+                />
+              </div>
+            )}
+          </div>
+
           <div className={styles.field}>
             <label htmlFor="jobLink">Job Posting Link</label>
             <input
@@ -189,6 +225,18 @@ export function JobForm({ job, onSave, onClose }: JobFormProps) {
                 />
               </div>
             </div>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="jobDescription">Job Description</label>
+            <textarea
+              id="jobDescription"
+              name="jobDescription"
+              value={formData.jobDescription}
+              onChange={handleChange}
+              rows={8}
+              placeholder="Paste job description here..."
+            />
           </div>
 
           <div className={styles.field}>
