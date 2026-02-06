@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { Status } from '@prisma/client';
+import { Status, Source } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const search = searchParams.get('search');
+    const source = searchParams.get('source');
 
     const where: any = {};
 
@@ -14,10 +15,16 @@ export async function GET(request: NextRequest) {
       where.status = status as Status;
     }
 
+    if (source) {
+      where.source = source as Source;
+    }
+
     if (search) {
       where.OR = [
         { company: { contains: search, mode: 'insensitive' } },
         { jobRole: { contains: search, mode: 'insensitive' } },
+        { agency: { contains: search, mode: 'insensitive' } },
+        { jobDescription: { contains: search, mode: 'insensitive' } },
       ];
     }
 
