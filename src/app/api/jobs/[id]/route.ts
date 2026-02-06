@@ -38,6 +38,11 @@ export async function PUT(
     if (!body.company) errors.company = 'Required';
     if (!body.dateApplied) errors.dateApplied = 'Required';
 
+    const validSources = ['self_applied', 'recruiter', 'cold_outreach'];
+    if (body.source && !validSources.includes(body.source)) {
+      errors.source = 'Invalid source value';
+    }
+
     if (Object.keys(errors).length > 0) {
       return NextResponse.json(
         { success: false, error: 'Validation failed', details: errors },

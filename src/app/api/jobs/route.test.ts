@@ -246,6 +246,24 @@ describe('POST /api/jobs', () => {
     })
   })
 
+  it('rejects invalid source value', async () => {
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        jobRole: 'Software Engineer',
+        company: 'Acme Corp',
+        dateApplied: '2026-01-01',
+        source: 'invalid_source',
+      },
+    })
+    const response = await POST(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(400)
+    expect(data.success).toBe(false)
+    expect(data.details?.source).toBe('Invalid source value')
+  })
+
   it('defaults source to self_applied when omitted', async () => {
     const mockJob = createMockJob()
     prismaMock.job.create.mockResolvedValue(mockJob)
