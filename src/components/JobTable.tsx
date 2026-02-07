@@ -80,6 +80,7 @@ export function JobTable({ jobs, onEdit, onDelete, onStatusChange }: JobTablePro
       month: 'short',
       day: 'numeric',
       year: 'numeric',
+      timeZone: 'UTC',
     });
   };
 
