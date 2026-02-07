@@ -3,14 +3,14 @@
 import { useState, Fragment } from 'react';
 import { Job } from '@prisma/client';
 import { SourceBadge } from './SourceBadge';
-import { STATUS_OPTIONS, StatusValue, SourceValue } from '@/lib/types';
+import { StatusBadge } from './StatusBadge';
+import { StatusValue, SourceValue } from '@/lib/types';
 import styles from './JobTable.module.css';
 
 interface JobTableProps {
   jobs: Job[];
   onEdit: (job: Job) => void;
   onDelete: (id: string) => void;
-  onStatusChange: (id: string, status: StatusValue) => void;
 }
 
 type SortField = 'company' | 'jobRole' | 'source' | 'agency' | 'dateApplied' | 'status';
@@ -21,7 +21,7 @@ function SortIcon({ field, sortField, sortDirection }: { field: SortField; sortF
   return <span className={styles.sortIcon}>{sortDirection === 'asc' ? '↑' : '↓'}</span>;
 }
 
-export function JobTable({ jobs, onEdit, onDelete, onStatusChange }: JobTableProps) {
+export function JobTable({ jobs, onEdit, onDelete }: JobTableProps) {
   const [sortField, setSortField] = useState<SortField>('dateApplied');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -155,18 +155,8 @@ export function JobTable({ jobs, onEdit, onDelete, onStatusChange }: JobTablePro
                   </td>
                   <td className={styles.agency}>{job.agency || '—'}</td>
                   <td>{formatDate(job.dateApplied)}</td>
-                  <td onClick={(e) => e.stopPropagation()}>
-                    <select
-                      value={job.status}
-                      onChange={(e) => onStatusChange(job.id, e.target.value as StatusValue)}
-                      className={styles.statusSelect}
-                    >
-                      {STATUS_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                  <td>
+                    <StatusBadge status={job.status as StatusValue} />
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <button

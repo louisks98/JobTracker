@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Job } from '@prisma/client';
 import { JobTable } from '@/components/JobTable';
 import { JobForm } from '@/components/JobForm';
-import { STATUS_OPTIONS, SOURCE_OPTIONS, StatusValue, JobFormData, ApiResponse } from '@/lib/types';
+import { STATUS_OPTIONS, SOURCE_OPTIONS, JobFormData, ApiResponse } from '@/lib/types';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -128,27 +128,6 @@ export default function Home() {
     }
   };
 
-  const handleStatusChange = async (id: string, status: StatusValue) => {
-    try {
-      setError(null);
-      const res = await fetch(`/api/jobs/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-      if (!res.ok) {
-        throw new Error('Failed to update status');
-      }
-      const data: ApiResponse<Job> = await res.json();
-      if (data.success) {
-        await fetchJobs();
-      } else {
-        throw new Error(data.error || 'Failed to update status');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update status');
-    }
-  };
 
   const handleCloseForm = () => {
     setShowForm(false);
@@ -215,7 +194,6 @@ export default function Home() {
             jobs={jobs}
             onEdit={handleEdit}
             onDelete={handleDelete}
-            onStatusChange={handleStatusChange}
           />
         )}
       </div>
