@@ -3,6 +3,7 @@ export const STATUS_OPTIONS = [
   { value: 'applied', label: 'Applied', color: '#3b82f6' },
   { value: 'first_contact', label: 'First Contact', color: '#8b5cf6' },
   { value: 'interview', label: 'Interview', color: '#eab308' },
+  { value: 'technical_interview', label: 'Technical Interview', color: '#f59e0b' },
   { value: 'offer', label: 'Offer', color: '#f97316' },
   { value: 'accepted', label: 'Accepted', color: '#22c55e' },
   { value: 'rejected', label: 'Rejected', color: '#ef4444' },
