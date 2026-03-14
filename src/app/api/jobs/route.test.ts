@@ -22,10 +22,12 @@ describe('GET /api/jobs', () => {
     expect(data.data[1].company).toBe('TechCo')
 
     // Verify Prisma was called correctly (with empty where, correct orderBy)
-    expect(prismaMock.job.findMany).toHaveBeenCalledWith({
-      where: {},
-      orderBy: { dateApplied: 'desc' },
-    })
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {},
+        orderBy: { dateApplied: 'desc' },
+      })
+    )
   })
 
   it('filters by status when provided', async () => {
@@ -92,6 +94,24 @@ describe('GET /api/jobs', () => {
     expect(prismaMock.job.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ source: 'recruiter' }),
+      })
+    )
+  })
+
+  it('includes statusHistory with jobs', async () => {
+    const mockJobs = [
+      createMockJob({ id: '1', company: 'Acme' }),
+    ]
+    prismaMock.job.findMany.mockResolvedValue(mockJobs)
+
+    const request = createRequest('http://localhost/api/jobs')
+    const response = await GET(request)
+
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: {
+          statusHistory: { orderBy: { changedAt: 'asc' } },
+        },
       })
     )
   })

@@ -31,6 +31,9 @@ export async function GET(request: NextRequest) {
     const jobs = await prisma.job.findMany({
       where,
       orderBy: { dateApplied: 'desc' },
+      include: {
+        statusHistory: { orderBy: { changedAt: 'asc' } },
+      },
     });
 
     return NextResponse.json({ success: true, data: jobs });
