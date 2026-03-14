@@ -284,6 +284,30 @@ describe('POST /api/jobs', () => {
     expect(data.details?.source).toBe('Invalid source value')
   })
 
+  it('creates initial status history entry with job', async () => {
+    const mockJob = createMockJob()
+    prismaMock.job.create.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs', {
+      method: 'POST',
+      body: {
+        jobRole: 'Software Engineer',
+        company: 'Acme Corp',
+        dateApplied: '2026-01-01',
+        status: 'applied',
+      },
+    })
+    await POST(request)
+
+    expect(prismaMock.job.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        statusHistory: {
+          create: { status: 'applied' },
+        },
+      }),
+    })
+  })
+
   it('defaults source to self_applied when omitted', async () => {
     const mockJob = createMockJob()
     prismaMock.job.create.mockResolvedValue(mockJob)

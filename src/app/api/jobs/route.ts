@@ -80,6 +80,9 @@ export async function POST(request: NextRequest) {
         contactEmail: body.contactEmail || null,
         contactPhone: body.contactPhone || null,
         notes: body.notes || null,
+        statusHistory: {
+          create: { status: body.status || 'applied' },
+        },
       },
     });
 
