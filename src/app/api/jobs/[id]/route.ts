@@ -55,22 +55,33 @@ export async function PUT(
       );
     }
 
+    const existingJob = await prisma.job.findUnique({ where: { id } });
+    const statusChanged = existingJob && body.status && existingJob.status !== body.status;
+
+    const data: any = {
+      jobRole: body.jobRole,
+      company: body.company,
+      dateApplied: new Date(body.dateApplied),
+      status: body.status,
+      source: body.source || 'self_applied',
+      agency: body.agency || null,
+      jobDescription: body.jobDescription || null,
+      jobLink: body.jobLink || null,
+      contactName: body.contactName || null,
+      contactEmail: body.contactEmail || null,
+      contactPhone: body.contactPhone || null,
+      notes: body.notes || null,
+    };
+
+    if (statusChanged) {
+      data.statusHistory = {
+        create: { status: body.status },
+      };
+    }
+
     const job = await prisma.job.update({
       where: { id },
-      data: {
-        jobRole: body.jobRole,
-        company: body.company,
-        dateApplied: new Date(body.dateApplied),
-        status: body.status,
-        source: body.source || 'self_applied',
-        agency: body.agency || null,
-        jobDescription: body.jobDescription || null,
-        jobLink: body.jobLink || null,
-        contactName: body.contactName || null,
-        contactEmail: body.contactEmail || null,
-        contactPhone: body.contactPhone || null,
-        notes: body.notes || null,
-      },
+      data,
     });
 
     return NextResponse.json({ success: true, data: job });
@@ -103,6 +114,16 @@ export async function PATCH(
     if (body.source) data.source = body.source;
     if (body.agency !== undefined) data.agency = body.agency || null;
     if (body.jobDescription !== undefined) data.jobDescription = body.jobDescription || null;
+
+    // Check if status is changing
+    if (body.status) {
+      const existingJob = await prisma.job.findUnique({ where: { id } });
+      if (existingJob && existingJob.status !== body.status) {
+        data.statusHistory = {
+          create: { status: body.status },
+        };
+      }
+    }
 
     const job = await prisma.job.update({
       where: { id },
