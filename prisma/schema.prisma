@@ -11,6 +11,7 @@ enum Status {
   applied
   first_contact
   interview
+  technical_interview
   offer
   accepted
   rejected
@@ -38,4 +39,15 @@ model Job {
   notes          String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  statusHistory  StatusHistory[]
+}
+
+model StatusHistory {
+  id        String   @id @default(uuid())
+  jobId     String
+  status    Status
+  changedAt DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, changedAt])
 }
