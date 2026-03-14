@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import type { RequestInit as NextRequestInit } from 'next/dist/server/web/spec-extension/request'
-import { Job, Status, Source } from '@prisma/client'
+import { Job, Status, Source, StatusHistory } from '@prisma/client'
 
 export function createMockJob(overrides: Partial<Job> = {}): Job {
   return {
@@ -19,6 +19,16 @@ export function createMockJob(overrides: Partial<Job> = {}): Job {
     notes: null,
     createdAt: new Date(),
     updatedAt: new Date(),
+    ...overrides,
+  }
+}
+
+export function createMockStatusHistory(overrides: Partial<StatusHistory> = {}): StatusHistory {
+  return {
+    id: 'history-uuid-123',
+    jobId: 'test-uuid-123',
+    status: 'applied' as Status,
+    changedAt: new Date('2026-01-01'),
     ...overrides,
   }
 }
