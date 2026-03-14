@@ -135,7 +135,7 @@ export function JobTable({ jobs, onEdit, onDelete }: JobTableProps) {
             const isExpanded = expandedRows.has(job.id);
             return (
               <Fragment key={job.id}>
-                <tr onClick={() => onEdit(job)}>
+                <tr onClick={(e) => toggleExpand(job.id, e)}>
                   <td className={styles.company}>
                     <button
                       className={`${styles.expandBtn} ${isExpanded ? styles.expanded : ''}`}
@@ -166,7 +166,13 @@ export function JobTable({ jobs, onEdit, onDelete }: JobTableProps) {
                   <td>
                     <StatusBadge status={job.status as StatusValue} />
                   </td>
-                  <td onClick={(e) => e.stopPropagation()}>
+                  <td className={styles.actions} onClick={(e) => e.stopPropagation()}>
+                    <button
+                      onClick={() => onEdit(job)}
+                      className={styles.editBtn}
+                    >
+                      Edit
+                    </button>
                     <button
                       onClick={() => handleDeleteClick(job.id)}
                       className={`${styles.deleteBtn} ${deleteConfirm === job.id ? styles.confirm : ''}`}

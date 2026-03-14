@@ -65,4 +65,8 @@ Timeline is ordered with most recent entry at the top.
 ## Migration Notes
 
 - Run `npx prisma migrate dev` to create the `StatusHistory` table
-- Existing jobs will have no history entries. This is acceptable since we cannot retroactively determine when past status changes occurred.
+- Backfill existing jobs with a data migration script (`prisma/backfill-status-history.ts`):
+  - For each existing job:
+    - Create a `StatusHistory` entry with status `applied` and `changedAt` set to the job's `createdAt`
+    - If the job's current status is not `applied`, create a second entry with the current status and `changedAt` set to the job's `updatedAt`
+  - This gives every job at least a one-point timeline, and jobs that have progressed get a two-point timeline
