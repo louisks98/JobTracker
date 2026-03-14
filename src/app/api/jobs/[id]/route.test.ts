@@ -16,7 +16,25 @@ describe('GET /api/jobs/[id]', () => {
     expect(data.success).toBe(true)
     expect(data.data.id).toBe('test-id')
     expect(prismaMock.job.findUnique).toHaveBeenCalledWith({
-      where: { id: 'test-id' }
+      where: { id: 'test-id' },
+      include: {
+        statusHistory: { orderBy: { changedAt: 'asc' } },
+      },
+    })
+  })
+
+  it('includes statusHistory with job', async () => {
+    const mockJob = createMockJob({ id: 'test-id' })
+    prismaMock.job.findUnique.mockResolvedValue(mockJob)
+
+    const request = createRequest('http://localhost/api/jobs/test-id')
+    await GET(request, createParams('test-id'))
+
+    expect(prismaMock.job.findUnique).toHaveBeenCalledWith({
+      where: { id: 'test-id' },
+      include: {
+        statusHistory: { orderBy: { changedAt: 'asc' } },
+      },
     })
   })
 

@@ -7,7 +7,12 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const job = await prisma.job.findUnique({ where: { id } });
+    const job = await prisma.job.findUnique({
+      where: { id },
+      include: {
+        statusHistory: { orderBy: { changedAt: 'asc' } },
+      },
+    });
 
     if (!job) {
       return NextResponse.json(
