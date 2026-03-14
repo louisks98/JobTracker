@@ -7,9 +7,19 @@ import { StatusBadge } from './StatusBadge';
 import { StatusValue, SourceValue } from '@/lib/types';
 import styles from './JobTable.module.css';
 
+interface StatusHistoryEntry {
+  id: string;
+  status: string;
+  changedAt: string;
+}
+
+interface JobWithHistory extends Job {
+  statusHistory?: StatusHistoryEntry[];
+}
+
 interface JobTableProps {
-  jobs: Job[];
-  onEdit: (job: Job) => void;
+  jobs: JobWithHistory[];
+  onEdit: (job: JobWithHistory) => void;
   onDelete: (id: string) => void;
 }
 
@@ -127,15 +137,13 @@ export function JobTable({ jobs, onEdit, onDelete }: JobTableProps) {
               <Fragment key={job.id}>
                 <tr onClick={() => onEdit(job)}>
                   <td className={styles.company}>
-                    {job.jobDescription && (
-                      <button
-                        className={`${styles.expandBtn} ${isExpanded ? styles.expanded : ''}`}
-                        onClick={(e) => toggleExpand(job.id, e)}
-                        title={isExpanded ? 'Collapse' : 'Expand job description'}
-                      >
-                        &#9654;
-                      </button>
-                    )}
+                    <button
+                      className={`${styles.expandBtn} ${isExpanded ? styles.expanded : ''}`}
+                      onClick={(e) => toggleExpand(job.id, e)}
+                      title={isExpanded ? 'Collapse' : 'Expand details'}
+                    >
+                      &#9654;
+                    </button>
                     {job.company}
                     {job.jobLink && (
                       <a
@@ -168,13 +176,30 @@ export function JobTable({ jobs, onEdit, onDelete }: JobTableProps) {
                     </button>
                   </td>
                 </tr>
-                {isExpanded && job.jobDescription && (
+                {isExpanded && (
                   <tr className={styles.expandedRow}>
                     <td colSpan={columnCount} className={styles.expandedContent}>
-                      <div className={styles.jobDescription}>
-                        <strong>Job Description</strong>
-                        <p>{job.jobDescription}</p>
-                      </div>
+                      {job.jobDescription && (
+                        <div className={styles.jobDescription}>
+                          <strong>Job Description</strong>
+                          <p>{job.jobDescription}</p>
+                        </div>
+                      )}
+                      {job.statusHistory && job.statusHistory.length > 0 && (
+                        <div className={styles.statusTimeline}>
+                          <strong>Status History</strong>
+                          <div className={styles.timelineEntries}>
+                            {[...job.statusHistory].reverse().map((entry) => (
+                              <div key={entry.id} className={styles.timelineEntry}>
+                                <StatusBadge status={entry.status as StatusValue} />
+                                <span className={styles.timelineDate}>
+                                  {formatDate(new Date(entry.changedAt))}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 )}

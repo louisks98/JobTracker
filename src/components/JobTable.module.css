@@ -155,6 +155,41 @@
   white-space: pre-wrap;
 }
 
+.statusTimeline {
+  background: #f9fafb;
+  border-radius: 6px;
+  padding: 16px;
+  font-size: 13px;
+  color: #374151;
+  margin-top: 8px;
+}
+
+.statusTimeline strong {
+  display: block;
+  margin-bottom: 12px;
+  color: #6b7280;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.timelineEntries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timelineEntry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timelineDate {
+  color: #6b7280;
+  font-size: 13px;
+}
+
 @media (max-width: 768px) {
   .table th,
   .table td {
