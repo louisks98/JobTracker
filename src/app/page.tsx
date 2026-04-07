@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Job } from '@prisma/client';
 import { JobTable } from '@/components/JobTable';
 import { JobForm } from '@/components/JobForm';
+import { SummaryBar } from '@/components/SummaryBar';
 import { STATUS_OPTIONS, SOURCE_OPTIONS, JobFormData, ApiResponse } from '@/lib/types';
 import styles from './page.module.css';
 
@@ -190,11 +191,14 @@ export default function Home() {
         {loading ? (
           <div className={styles.loading}>Loading...</div>
         ) : (
-          <JobTable
-            jobs={jobs}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
+          <>
+            <SummaryBar jobs={jobs} />
+            <JobTable
+              jobs={jobs}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          </>
         )}
       </div>
 
