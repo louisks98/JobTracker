@@ -136,6 +136,81 @@ describe('GET /api/jobs', () => {
       })
     )
   })
+  it('filters by dateFrom only', async () => {
+    prismaMock.job.findMany.mockResolvedValue([createMockJob()])
+
+    const request = createRequest('http://localhost/api/jobs?dateFrom=2026-01-15')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          dateApplied: { gte: new Date('2026-01-15') },
+        }),
+      })
+    )
+  })
+
+  it('filters by dateTo only', async () => {
+    prismaMock.job.findMany.mockResolvedValue([createMockJob()])
+
+    const request = createRequest('http://localhost/api/jobs?dateTo=2026-03-01')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          dateApplied: { lte: new Date('2026-03-01T23:59:59.999Z') },
+        }),
+      })
+    )
+  })
+
+  it('filters by date range (both dateFrom and dateTo)', async () => {
+    prismaMock.job.findMany.mockResolvedValue([createMockJob()])
+
+    const request = createRequest('http://localhost/api/jobs?dateFrom=2026-01-15&dateTo=2026-03-01')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          dateApplied: {
+            gte: new Date('2026-01-15'),
+            lte: new Date('2026-03-01T23:59:59.999Z'),
+          },
+        }),
+      })
+    )
+  })
+
+  it('combines date filter with other filters', async () => {
+    prismaMock.job.findMany.mockResolvedValue([createMockJob()])
+
+    const request = createRequest('http://localhost/api/jobs?status=interview&dateFrom=2026-02-01')
+    const response = await GET(request)
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(prismaMock.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          status: 'interview',
+          dateApplied: { gte: new Date('2026-02-01') },
+        }),
+      })
+    )
+  })
 })
 
 describe('POST /api/jobs', () => {

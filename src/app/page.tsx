@@ -17,6 +17,8 @@ export default function Home() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -42,6 +44,8 @@ export default function Home() {
       if (statusFilter !== 'all') params.set('status', statusFilter);
       if (sourceFilter !== 'all') params.set('source', sourceFilter);
       if (debouncedSearch) params.set('search', debouncedSearch);
+      if (dateFrom) params.set('dateFrom', dateFrom);
+      if (dateTo) params.set('dateTo', dateTo);
 
       const res = await fetch(`/api/jobs?${params}`);
       if (!res.ok) {
@@ -58,7 +62,7 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, sourceFilter, debouncedSearch]);
+  }, [statusFilter, sourceFilter, debouncedSearch, dateFrom, dateTo]);
 
   useEffect(() => {
     fetchJobs();
@@ -176,6 +180,46 @@ export default function Home() {
             </option>
           ))}
         </select>
+        <label className={styles.dateLabel}>
+          From
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => {
+              const val = e.target.value;
+              setDateFrom(val);
+              if (val && dateTo && val > dateTo) setDateTo(val);
+            }}
+            className={styles.dateInput}
+          />
+        </label>
+        <label className={styles.dateLabel}>
+          To
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => {
+              const val = e.target.value;
+              setDateTo(val);
+              if (val && dateFrom && val < dateFrom) setDateFrom(val);
+            }}
+            className={styles.dateInput}
+          />
+        </label>
+        {(search || statusFilter !== 'all' || sourceFilter !== 'all' || dateFrom || dateTo) && (
+          <button
+            className={styles.clearBtn}
+            onClick={() => {
+              setSearch('');
+              setStatusFilter('all');
+              setSourceFilter('all');
+              setDateFrom('');
+              setDateTo('');
+            }}
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
 
       {error && (

@@ -8,6 +8,8 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status');
     const search = searchParams.get('search');
     const source = searchParams.get('source');
+    const dateFrom = searchParams.get('dateFrom');
+    const dateTo = searchParams.get('dateTo');
 
     const where: any = {};
 
@@ -26,6 +28,12 @@ export async function GET(request: NextRequest) {
         { agency: { contains: search, mode: 'insensitive' } },
         { jobDescription: { contains: search, mode: 'insensitive' } },
       ];
+    }
+
+    if (dateFrom || dateTo) {
+      where.dateApplied = {};
+      if (dateFrom) where.dateApplied.gte = new Date(dateFrom);
+      if (dateTo) where.dateApplied.lte = new Date(dateTo + 'T23:59:59.999Z');
     }
 
     const jobs = await prisma.job.findMany({
